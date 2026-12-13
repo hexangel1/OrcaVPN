@@ -20,10 +20,10 @@ fi
 
 set -x
 make
-install src/orcavpn $DIR_PREFIX/sbin/
-install scripts/vpn$MODE-setup.sh $DIR_PREFIX/sbin/
-install config/$MODE/orcavpn.conf $DIR_PREFIX/etc/ --mode=644
-install config/$MODE/orcavpn.env  $DIR_PREFIX/etc/ --mode=644
-install config/$MODE/orcavpn.service /etc/systemd/system/ --mode=644
+install -D src/orcavpn $DIR_PREFIX/sbin/
+install -D scripts/vpn$MODE-setup.sh $DIR_PREFIX/sbin/
+install -m 600 -D config/$MODE/orcavpn.conf $DIR_PREFIX/etc/
+install -m 600 -D config/$MODE/orcavpn.env  $DIR_PREFIX/etc/
+install -m 644 -D config/$MODE/orcavpn.service /etc/systemd/system/
 make clean
 systemctl enable orcavpn
