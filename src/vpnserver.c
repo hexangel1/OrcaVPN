@@ -18,7 +18,7 @@
 #include "bytetrie.h"
 
 #define PEERS_LIMIT 256
-#define PEER_ADDR_EXPIRE 600
+#define PEER_ADDR_TTL 600
 #define IP_MEMORY_LIMIT 1000000
 #define GET_PEER_ID(ip) ((ip) & 0xff)
 
@@ -260,7 +260,7 @@ static ssize_t route_packet(struct orcavpn_server *serv, struct vpn_peer *src,
 			log_drop("destination lan disabled", src_ip, dst_ip);
 			return 0;
 		}
-		if (get_unix_time() > dst->last_update + PEER_ADDR_EXPIRE) {
+		if (get_unix_time() > dst->last_update + PEER_ADDR_TTL) {
 			log_drop("client address expired", src_ip, dst_ip);
 			return 0;
 		}
@@ -366,7 +366,7 @@ static void tundev_handler(void *ctx)
 		log_drop("destination inet disabled", src_ip, dst_ip);
 		return;
 	}
-	if (get_unix_time() > peer->last_update + PEER_ADDR_EXPIRE) {
+	if (get_unix_time() > peer->last_update + PEER_ADDR_TTL) {
 		log_drop("client address expired", src_ip, dst_ip);
 		return;
 	}

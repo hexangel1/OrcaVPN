@@ -47,7 +47,7 @@ int check_header_ipv4(const void *buf, size_t len)
 	if (len < sizeof(struct iphdr))
 		return 1;
 
-	if (ip_header->version != 4 || (size_t)ntohs(ip_header->tot_len) != len)
+	if (ip_header->version != 4 || ntohs(ip_header->tot_len) != len)
 		return 1;
 
 	ip_header_len = ip_header->ihl * 4;
@@ -57,7 +57,7 @@ int check_header_ipv4(const void *buf, size_t len)
 	return ip_checksum((unsigned short *)ip_header, ip_header_len) != 0;
 }
 
-int write_icmp_echo(void *buf, const struct icmp_echo_param *param)
+unsigned int write_icmp_echo(void *buf, const struct icmp_echo_param *param)
 {
 	struct iphdr *ip_header;
 	struct icmphdr *icmp_header;
