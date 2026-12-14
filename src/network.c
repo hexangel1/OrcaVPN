@@ -146,10 +146,9 @@ static ssize_t recv_udp_af(int af, int sockfd, void *buf, size_t len,
 			log_perror("recvfrom");
 			return -1;
 		}
-		res = 0;
+		log_mesg(log_lvl_normal, "recvfrom: no data available");
+		return 0;
 	}
-	if (!res)
-		log_mesg(log_lvl_normal, "recvfrom: received no data on sock");
 	return res;
 }
 

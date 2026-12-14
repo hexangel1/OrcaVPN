@@ -205,9 +205,12 @@ ssize_t recv_tun(int tunfd, void *buf, size_t len)
 			log_perror("recv_tun");
 			return -1;
 		}
-		res = 0;
+		log_mesg(log_lvl_normal, "recv_tun: no data available");
+		return 0;
 	}
-	if (!res)
-		log_mesg(log_lvl_normal, "recv_tun: received no data on tun");
+	if (!res) {
+		log_mesg(log_lvl_err, "recv_tun: tun device EOF");
+		return -1;
+	}
 	return res;
 }
