@@ -42,8 +42,6 @@ struct orcavpn_server {
 	char tun_mask[IPV4_ADDR_LEN];
 	int  tun_persist;
 
-	unsigned int block_ip_ttl;
-
 	uint32_t private_ip;
 	uint32_t private_mask;
 
@@ -52,13 +50,10 @@ struct orcavpn_server {
 	struct vpn_peer *peers[PEERS_LIMIT];
 
 	struct byte_trie *ip_trie;
-	struct byte_trie *blocked_ip_trie;
-
 	unsigned long ip_counter;
-	unsigned long blocked_ip_counter;
 };
 
-static int check_ip(struct orcavpn_server *serv,
+static void update_counter(struct orcavpn_server *serv,
 	const struct sockaddr_in *addr)
 {
 	uint32_t ip = addr->sin_addr.s_addr;
@@ -82,40 +77,6 @@ static int check_ip(struct orcavpn_server *serv,
 		log_mesg(log_lvl_info, "Received packet from %s",
 			ipv4tos(ip, 0));
 	}
-
-	leaf = trie_get(serv->blocked_ip_trie, ip_bytes, sizeof(ip));
-	if (!leaf)
-		return 0;
-
-	if ((time_t)leaf->ival > get_unix_time())
-		return 1;
-
-	serv->blocked_ip_counter--;
-	trie_del(serv->blocked_ip_trie, ip_bytes, sizeof(ip));
-	log_mesg(log_lvl_normal, "ip address %s is unblocked", ipv4tos(ip, 0));
-	return 0;
-}
-
-static void block_ip(struct orcavpn_server *serv,
-	const struct sockaddr_in *addr)
-{
-	uint32_t ip = addr->sin_addr.s_addr;
-	unsigned char *ip_bytes = (unsigned char *)&ip;
-	trie_leaf_t *leaf;
-
-	if (!serv->block_ip_ttl)
-		return;
-
-	if (serv->blocked_ip_counter > IP_MEMORY_LIMIT) {
-		serv->blocked_ip_counter = 0;
-		clear_trie(serv->blocked_ip_trie);
-		log_mesg(log_lvl_warn, "blocked ip trie was cleared");
-	}
-
-	serv->blocked_ip_counter++;
-	leaf = trie_set(serv->blocked_ip_trie, ip_bytes, sizeof(ip));
-	leaf->ival = (trie_uint)get_unix_time() + serv->block_ip_ttl;
-	log_mesg(log_lvl_normal, "ip address %s is blocked", ipv4tos(ip, 0));
 }
 
 static struct vpn_peer *
@@ -310,33 +271,28 @@ static void socket_handler(void *ctx)
 		err_panic(&serv->loop, "reading udp socket io error");
 		return;
 	}
-	if (!res || check_ip(serv, &addr))
-		return;
 
 	length = res;
 	if (length < 2 || !(buffer[--length] & 0x80))
 		return; /* drop junk packets (last byte is ascii code) */
 
+	update_counter(serv, &addr);
 	peer_id = buffer[--length];
 	peer = get_peer_by_id(serv, peer_id);
 	if (!peer) {
 		log_mesg(log_lvl_normal, "peer %u not found", peer_id);
-		block_ip(serv, &addr);
 		return;
 	}
 	if (decrypt_message(buffer, &length, peer->encrypt_key)) {
 		log_mesg(log_lvl_normal, "decrypt packet failed");
-		block_ip(serv, &addr);
 		return;
 	}
 	if (check_header_ipv4(buffer, length)) {
 		log_mesg(log_lvl_normal, "udp packet with bad ip header");
-		block_ip(serv, &addr);
 		return;
 	}
 	if (get_source_ip(buffer) != peer->private_ip) {
 		log_mesg(log_lvl_normal, "wrong peer private ip address");
-		block_ip(serv, &addr);
 		return;
 	}
 	update_remote_addr(peer, &addr);
@@ -459,7 +415,6 @@ static void free_server(struct orcavpn_server *serv)
 	}
 
 	delete_trie(serv->ip_trie);
-	delete_trie(serv->blocked_ip_trie);
 	free(serv);
 }
 
@@ -467,7 +422,7 @@ static struct orcavpn_server *create_server(const char *file)
 {
 	struct orcavpn_server *serv = NULL;
 	struct config_section *config;
-	int port, block_ip_ttl, res;
+	int port, res;
 	const char *ip, *tun_name, *tun_addr, *tun_mask;
 
 	config = read_config(file);
@@ -478,7 +433,6 @@ static struct orcavpn_server *create_server(const char *file)
 
 	ip           = get_str_var(config, "ip", IPV4_ADDR_LEN);
 	port         = get_int_var(config, "port");
-	block_ip_ttl = get_int_var(config, "block_ip_ttl");
 	tun_name     = get_str_var(config, "tun_name", TUN_IF_NAMSIZ);
 	tun_addr     = get_str_var(config, "tun_addr", IPV4_ADDR_LEN);
 	tun_mask     = get_str_var(config, "tun_mask", IPV4_ADDR_LEN);
@@ -507,10 +461,8 @@ static struct orcavpn_server *create_server(const char *file)
 	serv->private_ip = inet_network(serv->tun_addr);
 	serv->private_mask = inet_network(serv->tun_mask);
 	serv->port = port;
-	serv->block_ip_ttl = block_ip_ttl;
 
 	serv->ip_trie = make_trie();
-	serv->blocked_ip_trie = make_trie();
 
 	res = add_peers(serv, config->next);
 	if (res < 0)

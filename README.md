@@ -4,7 +4,6 @@ VPN client server encrypted tunnel over UDP for Linux
 * XChaCha20 Poly1305 & AES-CBC HMAC-SHA1 ciphers
 * UDP transport layer protocol
 * Multiple clients server-side support
-* Server protection by blocking IP
 * Bypass DPI using junk packets
 * Easy setup configuration
 * Managed by systemd
@@ -47,9 +46,6 @@ VPN client server encrypted tunnel over UDP for Linux
     tun_mask = 255.255.255.0
     # tun interface persist mode
     tun_persist = off
-
-    # block enemy ip for ttl seconds, default disabled
-    block_ip_ttl = 60
 
     # client sections
     [clientX]
