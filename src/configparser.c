@@ -38,6 +38,18 @@ struct config_parser {
 	struct config_section *curr;
 };
 
+static void set_error(struct config_parser *fsm, const char *mesg)
+{
+	fsm->state = st_error;
+	snprintf(fsm->error, sizeof(fsm->error),
+		"%s at line %d, col %d", mesg, fsm->line, fsm->column);
+}
+
+#define PARSER_ERROR(fsm) do { \
+	set_error(fsm, "unexpected character"); \
+	return; \
+} while (0)
+
 static void new_scope(struct config_parser *fsm, char *s)
 {
 	struct config_section **head = &fsm->head;
@@ -59,6 +71,10 @@ static void add_var(struct config_parser *fsm, char *key, char *val)
 {
 	struct config_section *cs = fsm->curr;
 
+	if (!cs) {
+		set_error(fsm, "variables outside section");
+		return;
+	}
 	if (cs->vars_count == cs->vars_alloc) {
 		cs->vars_alloc += 8;
 		cs->keys = realloc(cs->keys, cs->vars_alloc * sizeof(char *));
@@ -68,18 +84,6 @@ static void add_var(struct config_parser *fsm, char *key, char *val)
 	cs->vals[cs->vars_count] = val;
 	cs->vars_count++;
 }
-
-static void set_error(struct config_parser *fsm, const char *mesg)
-{
-	fsm->state = st_error;
-	snprintf(fsm->error, sizeof(fsm->error),
-		"%s at line %d, col %d", mesg, fsm->line, fsm->column);
-}
-
-#define PARSER_ERROR(fsm) do { \
-	set_error(fsm, "unexpected character"); \
-	return; \
-} while (0)
 
 static void write_buffer(struct config_parser *fsm, int c)
 {

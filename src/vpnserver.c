@@ -226,12 +226,22 @@ static void log_drop(const char *mesg, uint32_t src_ip, uint32_t dst_ip)
 		src_addr, dst_addr, mesg);
 }
 
+static int
+addr_differ(const struct sockaddr_in *s1, const struct sockaddr_in *s2)
+{
+	return (
+		s1->sin_family != s2->sin_family ||
+		s1->sin_port != s2->sin_port ||
+		s1->sin_addr.s_addr != s2->sin_addr.s_addr
+	);
+}
+
 static void update_remote_addr(struct vpn_peer *peer,
 	const struct sockaddr_in *addr)
 {
 	char buf[IPV4_CONN_LEN];
 
-	if (!peer->last_update || memcmp(&peer->addr, addr, sizeof(*addr))) {
+	if (!peer->last_update || addr_differ(&peer->addr, addr)) {
 		memcpy(&peer->addr, addr, sizeof(struct sockaddr_in));
 		log_mesg(log_lvl_info, "Connection from %s",
 			addr_to_str(addr, buf, sizeof(buf)));
@@ -245,6 +255,11 @@ static ssize_t route_packet(struct orcavpn_server *serv, struct vpn_peer *src,
 	uint32_t src_ip = src->private_ip;
 	uint32_t dst_ip = get_destination_ip(buffer);
 	ssize_t res;
+
+	if (length > TUN_IF_MTU) {
+		log_drop("size exceeds tunnel MTU", src_ip, dst_ip);
+		return 0;
+	}
 
 	if (is_private_peer(serv, dst_ip)) {
 		struct vpn_peer *dst = get_peer_by_addr(serv, dst_ip);

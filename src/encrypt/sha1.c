@@ -166,8 +166,10 @@ void sha1_loop(struct sha1_ctxt *ctx, const u8 *input, size_t len)
 	size_t offs, written;
 
 	for (offs = 0; offs < len; offs += written) {
-		written = (64 < len - offs) ? 64 : len - offs;
-		memcpy(ctx->m.b8, input + offs, written);
+		written = 64 - ctx->count;
+		if (written > len - offs)
+			written = len - offs;
+		memcpy(&ctx->m.b8[ctx->count], input + offs, written);
 		ctx->c.b64 += written << 3;
 		ctx->count += written;
 		ctx->count &= 63;
