@@ -4,7 +4,7 @@
 # ======================================================================= #
 BINARY  = orcavpn
 SOURCES = main.c vpnserver.c vpnclient.c eventloop.c sigevent.c network.c \
-	ipproto.c tunnel.c logger.c helper.c configparser.c bytetrie.c
+	ipproto.c tunnel.c replay.c logger.c helper.c configparser.c bytetrie.c
 HEADERS = $(filter-out main.h, $(SOURCES:.c=.h))
 OBJECTS = $(SOURCES:.c=.o)
 

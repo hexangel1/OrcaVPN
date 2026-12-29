@@ -11,7 +11,9 @@
 #include "network.h"
 #include "ipproto.h"
 #include "tunnel.h"
+#include "replay.h"
 #include "encryption.h"
+#include "endianess.h"
 #include "configparser.h"
 #include "logger.h"
 #include "helper.h"
@@ -36,6 +38,7 @@ struct orcavpn_client {
 	uint32_t router_ip;
 
 	crypto_key *encrypt_key;
+	replay_seq_t last_seq;
 
 	int junk_count;
 	int junk_min;
@@ -92,6 +95,8 @@ static void send_keepalive_ping(struct orcavpn_client *clnt)
 	read_random(icmp_echo.data, PING_DATA_LEN);
 
 	length = write_icmp_echo(buffer, &icmp_echo);
+	store64_be(buffer + length, next_seq(&clnt->last_seq));
+	length += sizeof(replay_seq_t);
 	encrypt_message(buffer, &length, clnt->encrypt_key);
 	buffer[length++] = GET_PEER_ID(clnt->private_ip);
 	buffer[length++] = get_magic_byte();
@@ -174,6 +179,9 @@ static void tundev_handler(void *ctx)
 		log_mesg(log_lvl_normal, "tun packet with bad ip header");
 		return;
 	}
+
+	store64_be(buffer + length, next_seq(&clnt->last_seq));
+	length += sizeof(replay_seq_t);
 
 	encrypt_message(buffer, &length, clnt->encrypt_key);
 	buffer[length++] = GET_PEER_ID(clnt->private_ip);
@@ -293,6 +301,7 @@ static struct orcavpn_client *create_client(const char *file)
 	clnt->router_ip = inet_network(router_ip);
 	clnt->private_ip = inet_network(tun_addr);
 	clnt->encrypt_key = encrypt_key;
+	clnt->last_seq = init_seq(rand());
 	clnt->junk_count = junk_count;
 	clnt->junk_min = junk_min;
 	clnt->junk_max = junk_max;

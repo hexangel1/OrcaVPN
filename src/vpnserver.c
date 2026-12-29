@@ -11,7 +11,9 @@
 #include "network.h"
 #include "ipproto.h"
 #include "tunnel.h"
+#include "replay.h"
 #include "encryption.h"
+#include "endianess.h"
 #include "configparser.h"
 #include "logger.h"
 #include "helper.h"
@@ -29,6 +31,7 @@ struct vpn_peer {
 	int lan_on;
 	time_t last_update;
 	struct sockaddr_in addr;
+	struct replay_window window;
 };
 
 struct orcavpn_server {
@@ -142,6 +145,7 @@ static struct vpn_peer *alloc_peer(
 	peer->encrypt_key = encrypt_key;
 	peer->inet_on = inet_on;
 	peer->lan_on = lan_on;
+	replay_window_init(&peer->window);
 	return peer;
 }
 
@@ -256,6 +260,19 @@ static ssize_t route_packet(struct orcavpn_server *serv, struct vpn_peer *src,
 	return res;
 }
 
+static int check_replay_window(unsigned char *buffer, size_t *length,
+	struct replay_window *window)
+{
+	replay_seq_t seq;
+
+	if (*length < sizeof(replay_seq_t))
+		return 1;
+
+	*length -= sizeof(replay_seq_t);
+	seq = load64_be(buffer + *length);
+	return replay_check(window, seq);
+}
+
 static void socket_handler(void *ctx)
 {
 	unsigned char buffer[PACKET_BUFFER_SIZE];
@@ -285,6 +302,10 @@ static void socket_handler(void *ctx)
 	}
 	if (decrypt_message(buffer, &length, peer->encrypt_key)) {
 		log_mesg(log_lvl_normal, "decrypt packet failed");
+		return;
+	}
+	if (check_replay_window(buffer, &length, &peer->window)) {
+		log_mesg(log_lvl_normal, "replay window check failed");
 		return;
 	}
 	if (check_header_ipv4(buffer, length)) {

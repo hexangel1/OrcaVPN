@@ -3,6 +3,7 @@ VPN client server encrypted tunnel over UDP for Linux
 
 * XChaCha20 Poly1305 & AES-CBC HMAC-SHA1 ciphers
 * UDP transport layer protocol
+* Sliding window anti-replay protection
 * Multiple clients server-side support
 * Bypass DPI using junk packets
 * Easy setup configuration
