@@ -9,7 +9,9 @@
 
 #define SHA1_BLOCK_SIZE 64
 #define SHA1_DIGEST_LENGTH 20
+#define SHA1_96_MAC_LENGTH 12
 #define SHA1_DIGEST_HEX_LENGTH (SHA1_DIGEST_LENGTH * 2 + 1)
+#define SHA1_96_MAC_HEX_LENGTH (SHA1_96_MAC_LENGTH * 2 + 1)
 
 struct sha1_ctxt {
 	union sha1_bytes8 {

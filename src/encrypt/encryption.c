@@ -67,7 +67,7 @@ encrypt_aes_hmac_sha1(void *mesg, size_t *len, const crypto_key *crkey)
 	}
 	hmac_sha1(data, message_len, crkey->key, crkey->keylen,
 		data + message_len);
-	*len += padding + AES_BLOCK_SIZE + SHA1_DIGEST_LENGTH;
+	*len += padding + AES_BLOCK_SIZE + SHA1_96_MAC_LENGTH;
 }
 
 static int
@@ -78,17 +78,17 @@ decrypt_aes_hmac_sha1(void *mesg, size_t *len, const crypto_key *crkey)
 	u8 padding, *iv, *hmac;
 	u8 real_hmac[SHA1_DIGEST_LENGTH];
 
-	if (total_len <= SHA1_DIGEST_LENGTH)
+	if (total_len <= SHA1_96_MAC_LENGTH)
 		return 1;
 
-	padded_size = total_len - SHA1_DIGEST_LENGTH;
+	padded_size = total_len - SHA1_96_MAC_LENGTH;
 	hmac = data + padded_size;
 
 	if (padded_size % AES_BLOCK_SIZE || padded_size / AES_BLOCK_SIZE < 2)
 		return 1;
 
 	hmac_sha1(data, padded_size, crkey->key, crkey->keylen, real_hmac);
-	if (memcmp(real_hmac, hmac, sizeof(real_hmac)))
+	if (memcmp(real_hmac, hmac, SHA1_96_MAC_LENGTH))
 		return 1;
 
 	padded_size -= AES_BLOCK_SIZE;
