@@ -58,9 +58,7 @@ void daemonize(const char *pidfile)
 
 time_t get_unix_time(void)
 {
-	struct timespec ts;
-	clock_gettime(CLOCK_REALTIME, &ts);
-	return ts.tv_sec;
+	return time(NULL);
 }
 
 int get_rand_from(int min, int max)

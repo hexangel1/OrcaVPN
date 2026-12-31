@@ -10,7 +10,7 @@ OBJECTS = $(SOURCES:.c=.o)
 
 LIBDEPEND = encrypt/libencrypt.a
 LOCALLIBS = -lencrypt -Lencrypt
-LDLIBS = $(LOCALLIBS) #-lrt glibc<2.17
+LDLIBS = $(LOCALLIBS)
 INCDIRS = -I encrypt
 STATIC = -static
 CFLAGS = -Wall -Wextra -ansi -pedantic -O2 -g
