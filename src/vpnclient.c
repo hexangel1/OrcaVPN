@@ -34,8 +34,8 @@ struct orcavpn_client {
 	char tun_mask[IPV4_ADDR_LEN];
 	int  tun_persist;
 
-	uint32_t private_ip;
-	uint32_t router_ip;
+	u32 private_ip;
+	u32 router_ip;
 
 	crypto_key *encrypt_key;
 	replay_seq_t last_seq;

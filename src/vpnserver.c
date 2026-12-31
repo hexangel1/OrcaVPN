@@ -25,7 +25,7 @@
 #define GET_PEER_ID(ip) ((ip) & 0xff)
 
 struct vpn_peer {
-	uint32_t private_ip;
+	u32 private_ip;
 	crypto_key *encrypt_key;
 	int inet_on;
 	int lan_on;
@@ -45,8 +45,8 @@ struct orcavpn_server {
 	char tun_mask[IPV4_ADDR_LEN];
 	int  tun_persist;
 
-	uint32_t private_ip;
-	uint32_t private_mask;
+	u32 private_ip;
+	u32 private_mask;
 
 	int peers_count;
 	unsigned char peer_id_map[PEERS_LIMIT];
@@ -59,7 +59,7 @@ struct orcavpn_server {
 static void update_counter(struct orcavpn_server *serv,
 	const struct sockaddr_in *addr)
 {
-	uint32_t ip = addr->sin_addr.s_addr;
+	u32 ip = addr->sin_addr.s_addr;
 	unsigned char *ip_bytes = (unsigned char *)&ip;
 	trie_leaf_t *leaf;
 
@@ -89,22 +89,22 @@ get_peer_by_id(struct orcavpn_server *serv, unsigned char peer_id)
 }
 
 static struct vpn_peer *
-get_peer_by_addr(struct orcavpn_server *serv, uint32_t vpn_ip)
+get_peer_by_addr(struct orcavpn_server *serv, u32 vpn_ip)
 {
 	struct vpn_peer *peer = get_peer_by_id(serv, GET_PEER_ID(vpn_ip));
 	return peer && peer->private_ip == vpn_ip ? peer : NULL;
 }
 
-static int is_private_peer(struct orcavpn_server *serv, uint32_t ip)
+static int is_private_peer(struct orcavpn_server *serv, u32 ip)
 {
-	uint32_t private_net = serv->private_ip & serv->private_mask;
+	u32 private_net = serv->private_ip & serv->private_mask;
 	return ip != serv->private_ip && ip != private_net &&
 		ip_in_network(ip, private_net, serv->private_mask);
 }
 
 static struct vpn_peer *alloc_peer(
 	const char *name,
-	uint32_t private_ip,
+	u32 private_ip,
 	const char *hex_key,
 	const char *cipher_name,
 	int inet_on,
@@ -154,7 +154,7 @@ static int create_peer(struct orcavpn_server *serv, const char *name,
 	int inet, int lan)
 {
 	struct vpn_peer *peer;
-	uint32_t private_ip;
+	u32 private_ip;
 
 	private_ip = inet_network(ip);
 	if (!is_private_peer(serv, private_ip)) {
@@ -179,7 +179,7 @@ static int create_peer(struct orcavpn_server *serv, const char *name,
 	return 0;
 }
 
-static void log_drop(const char *mesg, uint32_t src_ip, uint32_t dst_ip)
+static void log_drop(const char *mesg, u32 src_ip, u32 dst_ip)
 {
 	char src_addr[IPV4_ADDR_LEN];
 	char dst_addr[IPV4_ADDR_LEN];
@@ -217,8 +217,8 @@ static void update_remote_addr(struct vpn_peer *peer,
 static ssize_t route_packet(struct orcavpn_server *serv, struct vpn_peer *src,
 	void *buffer, size_t length)
 {
-	uint32_t src_ip = src->private_ip;
-	uint32_t dst_ip = get_destination_ip(buffer);
+	u32 src_ip = src->private_ip;
+	u32 dst_ip = get_destination_ip(buffer);
 	ssize_t res;
 
 	if (length > TUN_IF_MTU) {
@@ -327,7 +327,7 @@ static void tundev_handler(void *ctx)
 	unsigned char buffer[PACKET_BUFFER_SIZE];
 	struct orcavpn_server *serv = ctx;
 	struct vpn_peer *peer;
-	uint32_t src_ip, dst_ip;
+	u32 src_ip, dst_ip;
 	size_t length;
 	ssize_t res;
 

@@ -14,7 +14,7 @@ struct test_case {
 	int (*check)(struct byte_trie *);
 };
 
-uint32_t wang_hash32(uint32_t a)
+u32 wang_hash32(u32 a)
 {
 	a = (a ^ 61) ^ (a >> 16);
 	a = a + (a << 3);
@@ -41,7 +41,7 @@ static void print_leaf(trie_leaf_t *leaf, const unsigned char *key, int len)
 static void fill_trie(struct byte_trie *bt)
 {
 	trie_leaf_t *leaf;
-	uint32_t i, key;
+	u32 i, key;
 
 	for (i = 0; i < INSERT_KEYS_COUNT; i++) {
 		key = wang_hash32(i);
@@ -62,7 +62,7 @@ static void fill_trie(struct byte_trie *bt)
 static int check_trie(struct byte_trie *bt)
 {
 	trie_leaf_t *leaf;
-	uint32_t i, key;
+	u32 i, key;
 
 	leaf = trie_get(bt, NULL, 0);
 	if (!leaf || leaf->ival != 12345)

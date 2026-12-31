@@ -5,7 +5,7 @@
 #ifndef REPLAY_H_SENTRY
 #define REPLAY_H_SENTRY
 
-#include <stdint.h>
+#include "fwi_types.h"
 
 /* Anti-replay window
  *
@@ -26,8 +26,8 @@
 #define BITMAP_SIZE (REPLAY_WINDOW / SLOTSIZE)
 #define BITMAP_MASK (BITMAP_SIZE - 1)
 
-typedef uint64_t replay_seq_t;
-typedef uint64_t replay_slot_t;
+typedef u64 replay_seq_t;
+typedef u64 replay_slot_t;
 
 struct replay_window {
 	replay_seq_t  last_seq;
@@ -44,7 +44,7 @@ void replay_window_init(struct replay_window *w);
 int replay_check(struct replay_window *w, replay_seq_t seq);
 
 /* Get initial sequence number */
-replay_seq_t init_seq(uint32_t rnd);
+replay_seq_t init_seq(u32 rnd);
 
 /* Get next sequence number */
 replay_seq_t next_seq(replay_seq_t *last_seq);

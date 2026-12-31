@@ -69,7 +69,7 @@ int replay_check(struct replay_window *w, replay_seq_t seq)
 	return 0;
 }
 
-replay_seq_t init_seq(uint32_t rnd)
+replay_seq_t init_seq(u32 rnd)
 {
 	return (seq_now() << 32) | 0x80000000U | (rnd & 0x7fffffffU);
 }

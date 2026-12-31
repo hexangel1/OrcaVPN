@@ -98,17 +98,17 @@ unsigned int write_icmp_echo(void *buf, const struct icmp_echo_param *param)
 	return total_len;
 }
 
-uint32_t get_destination_ip(const void *buf)
+u32 get_destination_ip(const void *buf)
 {
 	return ntohl(((struct iphdr *)buf)->daddr);
 }
 
-uint32_t get_source_ip(const void *buf)
+u32 get_source_ip(const void *buf)
 {
 	return ntohl(((struct iphdr *)buf)->saddr);
 }
 
-const char *ipv4tosb(uint32_t ip, int host_order, char *buf)
+const char *ipv4tosb(u32 ip, int host_order, char *buf)
 {
 	static char ipv4_buffer[IPV4_ADDR_LEN];
 
@@ -122,7 +122,7 @@ const char *ipv4tosb(uint32_t ip, int host_order, char *buf)
 	return buf;
 }
 
-const char *ipv4tos(uint32_t ip, int host_order)
+const char *ipv4tos(u32 ip, int host_order)
 {
 	return ipv4tosb(ip, host_order, NULL);
 }
@@ -136,7 +136,7 @@ char *addr_to_str(const struct sockaddr_in *addr, char *buf, size_t len)
 	return buf;
 }
 
-int ip_in_network(uint32_t ip, uint32_t network, uint32_t mask)
+int ip_in_network(u32 ip, u32 network, u32 mask)
 {
 	return (ip & mask) == (network & mask);
 }

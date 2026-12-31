@@ -73,16 +73,16 @@ static inline void store64_le(u8 out[8], u64 in)
 	store32_le(out + 4, in >> 32);
 }
 
-static inline void load32_le_buf(u32 *dst, const u8 *src, size_t size)
+static inline void load32_le_buf(u32 *dst, const u8 *src, unsigned size)
 {
-	size_t i;
+	unsigned i;
 	for (i = 0; i < size; i++)
 		dst[i] = load32_le(src + i * 4);
 }
 
-static inline void store32_le_buf(u8 *dst, const u32 *src, size_t size)
+static inline void store32_le_buf(u8 *dst, const u32 *src, unsigned size)
 {
-	size_t i;
+	unsigned i;
 	for (i = 0; i < size; i++)
 		store32_le(dst + i * 4, src[i]);
 }

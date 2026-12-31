@@ -6,7 +6,6 @@
 #define HELPER_H_SENTRY
 
 #include <stddef.h>
-#include <stdint.h>
 #include <time.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

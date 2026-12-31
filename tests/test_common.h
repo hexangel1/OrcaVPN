@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 
+#include "fwi_types.h"
+
 #define TEST_STATUS (!test_passed)
 
 #define STATUS_PREFIX(ok) ((ok) ? "[PASSED]" : "[FAILED]")
