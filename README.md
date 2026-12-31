@@ -1,8 +1,9 @@
 # OrcaVPN
-VPN client server encrypted tunnel over UDP for Linux
+
+**A small, self-contained VPN daemon over UDP for Linux.**
 
 * XChaCha20 Poly1305 & AES-CBC HMAC-SHA1 ciphers
-* UDP transport layer protocol
+* UDP IPv4 transport layer protocol
 * Sliding window anti-replay protection
 * Multiple clients server-side support
 * Bypass DPI using junk packets
@@ -26,10 +27,10 @@ VPN client server encrypted tunnel over UDP for Linux
 
 ## Makefile commands
 
-* `make orcavpn` - build project
-* `make tar` - create tar archive with project files
-* `make tags` - generate index file of names found in sources
-* `make clean` - cleanup junk files
+* `make` - build orcavpn binary
+* `make tar` - create tarball with source files
+* `make tags` - generate ctags index
+* `make clean` - remove build artifacts
 
 ## Server config example
     # OrcaVPN server config
@@ -102,3 +103,8 @@ VPN client server encrypted tunnel over UDP for Linux
     key = 9f840f9cedc92e3968ef6c86cfc62f3400b1334a60e27799573d733b1038b28d
     # encryption algorithm: xchacha20-poly1305|aes-hmac-sha1
     cipher = xchacha20-poly1305
+
+## License
+
+Released into the public domain (Unlicense) by hexangel, 2024-2026.  
+See [LICENSE](LICENSE) or <https://unlicense.org>.
