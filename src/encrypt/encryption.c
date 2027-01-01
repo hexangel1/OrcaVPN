@@ -8,7 +8,6 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
-#include <time.h>
 
 #include "encryption.h"
 #include "chacha20.h"
@@ -185,9 +184,13 @@ static void close_urandom_fd(void)
 
 int init_encryption(void)
 {
-	srand((unsigned int)time(NULL));
+	unsigned int seed;
+
 	if (get_urandom_fd() < 0)
 		return -1;
+	if (read_random(&seed, sizeof(seed)) < 0)
+		return -1;
+	srand(seed);
 	atexit(close_urandom_fd);
 	return 0;
 }

@@ -23,7 +23,7 @@
 #define REPLAY_MAX_AGE 300  /* seconds, tolerable clock skew */
 #define REPLAY_WINDOW 1024  /* replay window size in numbers */
 #define SLOTSIZE 64
-#define BITMAP_SIZE (REPLAY_WINDOW / SLOTSIZE)
+#define BITMAP_SIZE (2 * REPLAY_WINDOW / SLOTSIZE)
 #define BITMAP_MASK (BITMAP_SIZE - 1)
 
 typedef u64 replay_seq_t;

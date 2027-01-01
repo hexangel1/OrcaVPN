@@ -21,7 +21,7 @@
 
 #define PEERS_LIMIT 256
 #define PEER_ADDR_TTL 600
-#define IP_MEMORY_LIMIT 1000000
+#define IP_MEMORY_LIMIT 262144
 #define GET_PEER_ID(ip) ((ip) & 0xff)
 
 struct vpn_peer {
